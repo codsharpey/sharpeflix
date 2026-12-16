@@ -165,6 +165,7 @@ h2{font-size:17px;margin:22px 16px 8px;font-weight:700}
 <div class="modal" id="mApi"><div class="box">
 <h3 style="margin:0 0 4px">Add from an API</h3>
 <label>API link (returns JSON)</label><input id="aU" placeholder="https://...">
+<label>Proxy prefix (optional, for APIs that block browsers)</label><input id="aX" placeholder="https://your-worker.workers.dev/?url=">
 <div class="acts"><button class="btn" id="aGo">Load</button></div>
 <label>…or paste the JSON it returns</label><textarea id="aJ" style="height:90px"></textarea>
 <div class="acts"><button class="btn sec" id="aPaste">Use pasted JSON</button></div>
@@ -458,6 +459,7 @@ document.addEventListener('click',function(ev){
 function openOut(){var e=PV.e,u=e.type=='gd'?'https://drive.google.com/file/d/'+e.vid+'/view':e.type=='yt'?'https://www.youtube.com/watch?v='+e.vid:e.type=='folder'?'https://drive.google.com/drive/folders/'+e.vid:e.vid;window.open(u,'_blank','noopener')}
 $('pOpen').onclick=openOut;$('pFs2').onclick=function(){$('pFs').onclick()};
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('pFs2').style.display='none';
+$('aX').value=localStorage.getItem('sf.px')||'';
 var apiList=[];
 function gp(o,p){return p.split('.').reduce(function(a,k){return a==null?a:a[k]},o)}
 function tpl(o,s){s=(s||'').trim();if(!s)return'';if(s.indexOf('{')>-1)return s.replace(/\{([^}]+)\}/g,function(_,k){var v=gp(o,k.trim());return v==null?'':v});var v=gp(o,s);return(v==null||typeof v=='object')?'':String(v)}
@@ -475,7 +477,8 @@ function useData(d){
   $('aM').style.display='block';$('aE').textContent=''}
 $('api').onclick=function(){$('aE').textContent='';$('aM').style.display='none';$('aC').value=tab;$('mApi').classList.add('on')};
 $('aGo').onclick=function(){var u=$('aU').value.trim();if(!u)return;$('aE').textContent='Loading…';
-  fetch(u).then(function(r){return r.json()}).then(useData).catch(function(){$('aE').textContent='Couldn’t load that link from here (many APIs block browsers, and this page may not be allowed to call other sites). Paste the JSON below instead.'})};
+  var px=$('aX').value.trim();if(px)localStorage.setItem('sf.px',px);else localStorage.removeItem('sf.px');
+  fetch(px?px+encodeURIComponent(u):u).then(function(r){if(!r.ok)throw new Error('The server replied '+r.status+(r.status==401||r.status==403?' (it may need an API key or login in the link).':'.'));return r.text()}).then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error('That link didn’t return JSON.')}useData(j)}).catch(function(e){var m=e&&e.message||'';$('aE').textContent=(m&&m.indexOf('Failed to fetch')<0&&m.indexOf('Load failed')<0&&m.indexOf('NetworkError')<0)?m:'The browser blocked that request. Likely causes: the API doesn’t allow other websites (CORS), the link is http:// while this site is https://, or this is still the Claude-hosted copy. Add a proxy above, or paste the JSON below.'})};
 $('aPaste').onclick=function(){try{useData(JSON.parse($('aJ').value))}catch(e){$('aE').textContent='That isn’t valid JSON.'}};
 $('aImp').onclick=function(){var n=0,have={},cat=$('aC').value;items.forEach(function(i){i.eps.forEach(function(e){have[e.vid]=1})});
   var m=0,norm=function(s){return String(s).toLowerCase().replace(/[^a-z0-9]/g,'')},unl=function(i){return i.eps.every(function(e){return e.type=='none'})};
