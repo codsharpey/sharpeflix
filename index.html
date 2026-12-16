@@ -96,6 +96,9 @@ h2{font-size:17px;margin:22px 16px 8px;font-weight:700}
 #pSm button.on{color:var(--ac)}
 #pc.min .mid,#pc.min .pbot{display:none}
 #pc:not(.min) #pOpen,#pc:not(.min) #pFs2{display:none}
+#pb2,#pb3{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));z-index:3;opacity:.5;display:none}
+#pb2{left:14px}#pb3{left:66px}
+#pl.on:not(.show) #pb2,#pl.on:not(.show) #pb3{display:block}
 .cap{position:absolute;left:0;right:0;bottom:3px;padding:26px 10px 8px;background:linear-gradient(#0000,#000c);font-size:13px;font-weight:600}
 @media(max-width:700px){#nav{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);flex-direction:row;padding:6px 8px;gap:2px}#nav .av{display:none}#nav button{width:46px;height:46px}.hero{min-height:66vh}.hc{left:18px;bottom:58px}.dots{right:18px;bottom:30px}#cw,#all{margin-left:0}#all{padding-bottom:110px}}
 </style>
@@ -141,7 +144,7 @@ h2{font-size:17px;margin:22px 16px 8px;font-weight:700}
 <div id="pc"><div class="ptop"><button class="pbt" id="pBack">←</button><span id="pTt"></span><button class="pbt" id="pEp">☰</button><button class="pbt" id="pFs2">⛶</button><button class="pbt" id="pOpen" title="Open in browser">↗</button></div>
 <div class="mid"><button class="pbt" id="pRw">−10</button><button class="pbt" id="pBig">❚❚</button><button class="pbt" id="pFw">+10</button></div>
 <div class="pbot"><input type="range" id="pSeek" min="0" max="1000" value="0"><div class="prow"><span id="pTm">0:00</span><div><button class="pbt" id="pSp">1×</button><button class="pbt" id="pFs">⛶</button></div></div></div></div>
-<div id="pSm"></div><div id="pEl"></div></div>
+<button class="pbt" id="pb2">←</button><button class="pbt" id="pb3">⋯</button><div id="pSm"></div><div id="pEl"></div></div>
 
 <div class="modal" id="mSearch"><div class="box"><input id="sq" placeholder="Search your library…"><div class="grid" id="sr" style="padding:12px 0 0"></div><div class="acts"><button class="btn sec" data-close>Close</button></div></div></div>
 
@@ -225,7 +228,7 @@ function toSec(t){t=t.trim();if(!t)return 0;var p=t.split(':').map(Number);if(p.
 function inProg(it){return it.eps.some(function(e){return e.pos>0&&!e.done})||(it.cat=='show'&&it.eps.some(function(e){return e.done})&&!it.eps.every(function(e){return e.done}))}
 function nextEp(it){var i=it.eps.findIndex(function(e){return e.pos>0&&!e.done});if(i<0)i=it.eps.findIndex(function(e){return!e.done});return i<0?0:i}
 function card(it){
-  var bg=it.poster?'background-image:url("'+esc(it.poster)+'")':'',e=it.eps[nextEp(it)],bar='';
+  var bg=it.poster?"background-image:url('"+esc(it.poster)+"')":'',e=it.eps[nextEp(it)],bar='';
   if(inProg(it))bar='<div class="bar" style="width:'+(e.dur&&e.pos?Math.min(100,e.pos/e.dur*100):35)+'%"></div>';
   var all=it.eps.every(function(x){return x.done});
   return '<div class="card" data-p="'+it.id+'"><div class="poster" style="'+bg+'">'+(it.poster?'':'<span>'+esc(it.title)+'</span>')+(all?'<div class="tick">✓</div>':'')+bar+'</div><div class="t">'+esc(it.title)+'</div></div>'}
@@ -394,7 +397,7 @@ $('pSm').innerHTML=RATES.map(function(r){return '<button data-s="'+r+'"'+(r==1?'
 function yc(f,a){var fr=$('pm').firstChild;if(fr&&fr.contentWindow)fr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a||[]}),'*')}
 function isPlaying(){return PV.v?!PV.v.paused:!!PV.playing}
 function showCtl(){var pl=$('pl');pl.classList.add('show');clearTimeout(PV.ht);
-  if(PV.v&&!PV.v.paused&&!$('pSm').classList.contains('on'))PV.ht=setTimeout(function(){pl.classList.remove('show')},3000)}
+  if(!$('pSm').classList.contains('on')&&!$('pEl').classList.contains('on')&&(PV.v?!PV.v.paused:PV.yt?PV.playing:true))PV.ht=setTimeout(function(){pl.classList.remove('show')},3000)}
 function pstate(){$('pBig').textContent=isPlaying()?'❚❚':'▶';showCtl()}
 function tick(t,d){PV.cur=t;if(d)PV.dur=d;var e=PV.e;
   $('pSeek').value=PV.dur?t/PV.dur*1000:0;$('pTm').textContent=fmt(t)+(PV.dur?' / '+fmt(PV.dur):'');
@@ -460,6 +463,7 @@ function openOut(){var e=PV.e,u=e.type=='gd'?'https://drive.google.com/file/d/'+
 $('pOpen').onclick=openOut;$('pFs2').onclick=function(){$('pFs').onclick()};
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('pFs2').style.display='none';
 $('aX').value=localStorage.getItem('sf.px')||'';
+$('pb2').onclick=closePl;$('pb3').onclick=showCtl;
 var apiList=[];
 function gp(o,p){return p.split('.').reduce(function(a,k){return a==null?a:a[k]},o)}
 function tpl(o,s){s=(s||'').trim();if(!s)return'';if(s.indexOf('{')>-1)return s.replace(/\{([^}]+)\}/g,function(_,k){var v=gp(o,k.trim());return v==null?'':v});var v=gp(o,s);return(v==null||typeof v=='object')?'':String(v)}
