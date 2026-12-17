@@ -99,13 +99,27 @@ h2{font-size:17px;margin:22px 16px 8px;font-weight:700}
 #pb2,#pb3{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));z-index:3;opacity:.5;display:none}
 #pb2{left:14px}#pb3{left:66px}
 #pl.on:not(.show) #pb2,#pl.on:not(.show) #pb3{display:block}
+.ph{display:flex;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 6px}
+.ph h2{margin:0;flex:1;font-size:22px}
+.ph .acts{margin:0;flex-wrap:wrap}
+.rh{cursor:pointer;display:flex;align-items:center;gap:6px}
+.rh span{color:var(--ac);font-size:22px;line-height:1}
+.card.more .poster{background:#222;align-items:center;justify-content:center}
+.card.more .poster span{font-size:14px;color:#fff}
+.btn.big{width:100%;max-width:460px;padding:14px;font-size:16px;margin:8px 0 24px}
+.kr{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--bd);font-size:14px}
+.kr input{width:auto}
+#fCo{background:#2a2a2a;border-radius:4px;padding:8px 10px}
+#fCo summary{cursor:pointer;font-size:14px}
+@media(max-width:700px){#nav button{width:42px;height:42px}}
 .cap{position:absolute;left:0;right:0;bottom:3px;padding:26px 10px 8px;background:linear-gradient(#0000,#000c);font-size:13px;font-weight:600}
 @media(max-width:700px){#nav{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);flex-direction:row;padding:6px 8px;gap:2px}#nav .av{display:none}#nav button{width:46px;height:46px}.hero{min-height:66vh}.hc{left:18px;bottom:58px}.dots{right:18px;bottom:30px}#cw,#all{margin-left:0}#all{padding-bottom:110px}}
 </style>
 </head>
 <body>
 <nav id="nav"><div class="av">S</div>
-<button data-tab="movie" title="Movies"><svg viewBox='0 0 24 24'><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4'/></svg></button>
+<button data-tab="movie" title="Home"><svg viewBox='0 0 24 24'><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg></button>
+<button data-tab="colls" title="Collections"><svg viewBox='0 0 24 24'><rect x='3' y='3' width='7' height='7' rx='1'/><rect x='14' y='3' width='7' height='7' rx='1'/><rect x='3' y='14' width='7' height='7' rx='1'/><rect x='14' y='14' width='7' height='7' rx='1'/></svg></button>
 <button data-tab="show" title="Shows"><svg viewBox='0 0 24 24'><rect x='2' y='7' width='20' height='14' rx='2'/><path d='M17 2l-5 5-5-5'/></svg></button>
 <button data-act="search" title="Search"><svg viewBox='0 0 24 24'><circle cx='11' cy='11' r='7'/><path d='M21 21l-4.3-4.3'/></svg></button>
 <button data-tab="fav" title="Favourites"><svg viewBox='0 0 24 24'><path d='M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z'/></svg></button>
@@ -135,6 +149,7 @@ h2{font-size:17px;margin:22px 16px 8px;font-weight:700}
 </div>
 <label>Poster image link (optional)</label><input id="fP" placeholder="https://...">
 <label>…or upload a poster</label><input type="file" id="fF" accept="image/*">
+<label>Add to collections (optional)</label><details id="fCo"><summary>Choose collections ▾</summary><div id="fCl"></div></details>
 <div class="acts"><button class="btn" id="save">Save</button><button class="btn sec" data-close>Cancel</button></div>
 <div class="note" id="err" style="color:#ff6b6b"></div>
 <div class="note">Drive items must be shared as “Anyone with the link”.</div>
@@ -145,6 +160,10 @@ h2{font-size:17px;margin:22px 16px 8px;font-weight:700}
 <div class="mid"><button class="pbt" id="pRw">−10</button><button class="pbt" id="pBig">❚❚</button><button class="pbt" id="pFw">+10</button></div>
 <div class="pbot"><input type="range" id="pSeek" min="0" max="1000" value="0"><div class="prow"><span id="pTm">0:00</span><div><button class="pbt" id="pSp">1×</button><button class="pbt" id="pFs">⛶</button></div></div></div></div>
 <button class="pbt" id="pb2">←</button><button class="pbt" id="pb3">⋯</button><div id="pSm"></div><div id="pEl"></div></div>
+
+<div class="modal" id="mNew"><div class="box"><h3 id="nT" style="margin:0 0 8px">New collection</h3><input id="nn" placeholder="Collection name"><div class="acts"><button class="btn" id="nGo">Save</button><button class="btn sec" data-close>Cancel</button></div></div></div>
+
+<div class="modal" id="mPick"><div class="box"><h3 id="kT" style="margin:0 0 8px"></h3><input id="kq" placeholder="Search your library…"><div id="kL"></div><div class="acts"><button class="btn" id="kDone">Done</button></div></div></div>
 
 <div class="modal" id="mSearch"><div class="box"><input id="sq" placeholder="Search your library…"><div class="grid" id="sr" style="padding:12px 0 0"></div><div class="acts"><button class="btn sec" data-close>Close</button></div></div></div>
 
@@ -274,7 +293,7 @@ $('sp').onclick=function(){var e=cur.eps[ci];e.pos=toSec($('pos').value);e.done=
 $('dn').onclick=function(){var e=cur.eps[ci];e.done=!e.done;if(e.done)e.pos=0;store();render();epl()};
 $('rm').onclick=function(){if(!cur)return;if($('rm').dataset.s!='1'){$('rm').dataset.s='1';$('rm').textContent='Tap again to remove';return}
   var dl=dels();dl.push(cur.id);localStorage.setItem('sf.del',JSON.stringify(dl));items=items.filter(function(i){return i.id!=cur.id});store();render();$('rm').dataset.s='';$('rm').textContent='Remove';closeAll()};
-$('add').onclick=function(){['fT','fL','fP','fF','fE','fK'].forEach(function(i){$(i).value=''});$('fC').value=tab;$('fC').onchange();posterData='';sel={d:'',b:''};$('tR').innerHTML='';$('err').textContent='';$('mAdd').classList.add('on')};
+$('add').onclick=function(){['fT','fL','fP','fF','fE','fK'].forEach(function(i){$(i).value=''});$('fC').value=tab=='show'?'show':'movie';fillCl();$('fC').onchange();posterData='';sel={d:'',b:''};$('tR').innerHTML='';$('err').textContent='';$('mAdd').classList.add('on')};
 $('fC').onchange=function(){$('fS').style.display=$('fC').value=='show'?'block':'none'};
 $('fF').onchange=function(){
   var f=this.files[0];if(!f)return;var r=new FileReader();
@@ -285,7 +304,7 @@ function folderEps(id,key){
     return(j.files||[]).sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})}).map(function(f){return{t:f.name.replace(/\.[^.]+$/,''),type:'gd',vid:f.id,pos:0,done:false}})})}
 function finish(t,cat,eps){
   if(!eps.length){$('err').textContent='Nothing to add: check the link.';return}
-  items.unshift({id:Date.now(),title:t,cat:cat,poster:posterData||$('fP').value.trim(),desc:sel.d,bd:sel.b,y:sel.y||'',r:sel.r||'',g:sel.g||'',eps:eps});
+  var nid=Date.now();collsFromForm(nid);items.unshift({id:nid,title:t,cat:cat,poster:posterData||$('fP').value.trim(),desc:sel.d,bd:sel.b,y:sel.y||'',r:sel.r||'',g:sel.g||'',eps:eps});
   store();tab=cat;render();$('mAdd').classList.remove('on')}
 $('save').onclick=function(){
   var t=$('fT').value.trim(),cat=$('fC').value,p=parse($('fL').value),eps=[];
@@ -368,7 +387,7 @@ function syncable(){return items.filter(function(i){return i.fav||i.eps.some(fun
 function push(){if(!FB.user||!FB.db)return;clearTimeout(pt);pt=setTimeout(doPush,4000)}
 function doPush(){
   var t=+localStorage.getItem('sf.t')||Date.now();
-  return FB.db.collection('users').doc(FB.user.uid).set({items:JSON.stringify(syncable()),del:JSON.stringify(dels()),t:t}).then(function(){$('sMsg').textContent='Synced at '+new Date().toLocaleTimeString()}).catch(function(e){$('sMsg').textContent='Sync failed: '+e.message})}
+  return FB.db.collection('users').doc(FB.user.uid).set({items:JSON.stringify(syncable()),del:JSON.stringify(dels()),colls:JSON.stringify(colls),t:t}).then(function(){$('sMsg').textContent='Synced at '+new Date().toLocaleTimeString()}).catch(function(e){$('sMsg').textContent='Sync failed: '+e.message})}
 function pull(){
   FB.db.collection('users').doc(FB.user.uid).get().then(function(d){
     if(!d.exists){doPush();return}
@@ -380,6 +399,7 @@ function pull(){
       var k=i.tmdb?out.findIndex(function(x){return x.tmdb==i.tmdb&&x.eps.every(function(e){return e.type=='none'})}):-1;
       if(k>-1)out[k]=i;else out.unshift(i)});
     items=out.filter(function(i){return del.indexOf(i.id)<0});
+    try{JSON.parse(c.colls||'[]').forEach(function(x){var k=colls.findIndex(function(y){return y.id==x.id});if(k<0)colls.push(x);else if(c.t>lt)colls[k]=x});localStorage.setItem('sf.colls',JSON.stringify(colls))}catch(e){}
     localStorage.setItem(K,JSON.stringify(items));localStorage.setItem('sf.t',Math.max(lt,c.t||0));render();
     $('sMsg').textContent='Synced at '+new Date().toLocaleTimeString();doPush()
   }).catch(function(e){$('sMsg').textContent='Sync failed: '+e.message})}
@@ -464,6 +484,53 @@ $('pOpen').onclick=openOut;$('pFs2').onclick=function(){$('pFs').onclick()};
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('pFs2').style.display='none';
 $('aX').value=localStorage.getItem('sf.px')||'';
 $('pb2').onclick=closePl;$('pb3').onclick=showCtl;
+var colls=[],cid=null,NM='new';
+try{colls=JSON.parse(localStorage.getItem('sf.colls')||'[]')}catch(e){colls=[]}
+function saveColls(){localStorage.setItem('sf.colls',JSON.stringify(colls));localStorage.setItem('sf.t',Date.now());push()}
+function byId(id){return items.filter(function(i){return i.id==id})[0]}
+function curColl(){return colls.filter(function(c){return c.id==cid})[0]}
+function collItems(c){return c.ids.map(byId).filter(Boolean)}
+function gridOf(l){return l.length?'<div class="grid">'+l.map(card).join('')+'</div>':'<div class="empty">Nothing here yet.</div>'}
+function rowOf(title,list,g,id,max){
+  var a=' data-go="'+g+'"'+(id!=null?' data-id="'+id+'"':'');
+  return '<h2 class="rh"'+a+'>'+esc(title)+' <span>›</span></h2><div class="row">'+(list.length?list.slice(0,max).map(card).join('')+(list.length>max?'<div class="card more"'+a+'><div class="poster"><span>See all ›</span></div></div>':''):'<div class="empty" style="padding:10px 0">Nothing here yet.</div>')+'</div>'}
+function pageHead(title,back,acts){return '<div class="ph"><button class="pbt" data-go="'+back+'">←</button><h2>'+esc(title)+'</h2><div class="acts">'+(acts||'')+'</div></div>'}
+function go(g){tab=g;render();window.scrollTo(0,0)}
+function render(){
+  var hp=tab=='movie'||tab=='show'||tab=='fav',a=$('all'),
+  L=items.filter(function(i){return tab=='fav'?i.fav:tab=='show'?i.cat=='show':i.cat=='movie'}),
+  cw=hp?L.filter(inProg):[];
+  document.querySelectorAll('#nav [data-tab]').forEach(function(b){b.classList.toggle('on',b.dataset.tab==(tab=='all'?'movie':tab=='coll'?'colls':tab))});
+  $('hero').style.display=hp?'':'none';
+  if(hp)heroX(null,L,cw);
+  $('cw').innerHTML=cw.length?'<h2>Continue watching</h2><div class="row">'+cw.map(card2).join('')+'</div>':'';
+  if(tab=='movie')a.innerHTML=rowOf('All movies',L,'all',null,30)+'<div style="padding:8px 16px 0"><button class="btn big" data-go="colls">Explore collections</button></div>';
+  else if(tab=='show')a.innerHTML='<h2>All shows</h2>'+gridOf(L);
+  else if(tab=='fav')a.innerHTML='<h2>Favourites</h2>'+gridOf(L);
+  else if(tab=='all')a.innerHTML=pageHead('All movies','movie')+gridOf(L);
+  else if(tab=='colls')a.innerHTML=pageHead('Collections','movie','<button class="btn" data-c="new">+ New</button>')+(colls.length?colls.map(function(c){return rowOf(c.name,collItems(c),'coll',c.id,20)}).join(''):'<div class="empty">No collections yet. Tap + New to create one.</div>');
+  else if(tab=='coll'){var c=curColl();if(!c){tab='colls';return render()}
+    a.innerHTML=pageHead(c.name,'colls','<button class="btn" data-c="add">+ Add films</button><button class="btn sec" data-c="ren">Rename</button><button class="btn sec" data-c="del">Delete</button>')+gridOf(collItems(c))}}
+function fillCl(){$('fCl').innerHTML=colls.length?colls.map(function(c){return '<label class="kr"><input type="checkbox" data-fc="'+c.id+'"> '+esc(c.name)+'</label>'}).join(''):'<div class="note">No collections yet. Create one from the Collections page.</div>';$('fCo').open=false}
+function collsFromForm(nid){var ch=document.querySelectorAll('#fCl [data-fc]:checked');
+  ch.forEach(function(x){var c=colls.filter(function(k){return k.id==x.dataset.fc})[0];if(c&&c.ids.indexOf(nid)<0)c.ids.push(nid)});if(ch.length)saveColls()}
+function pickList(){var c=curColl(),q=$('kq').value.toLowerCase().trim(),
+  l=items.filter(function(i){return!q||i.title.toLowerCase().indexOf(q)>-1}).slice(0,80);
+  $('kL').innerHTML=l.map(function(i){return '<label class="kr"><input type="checkbox" data-k="'+i.id+'"'+(c.ids.indexOf(i.id)>-1?' checked':'')+'> '+esc(i.title)+'<span style="color:var(--mut);margin-left:auto">'+(i.cat=='show'?'Show':'Movie')+'</span></label>'}).join('')||'<div class="empty">No matches.</div>'}
+$('kq').oninput=pickList;
+$('kDone').onclick=function(){$('mPick').classList.remove('on');render()};
+$('nGo').onclick=function(){var n=$('nn').value.trim();if(!n)return;
+  if(NM=='new'){var c={id:Date.now(),name:n,ids:[]};colls.push(c);cid=c.id;tab='coll'}else curColl().name=n;
+  saveColls();$('mNew').classList.remove('on');render();window.scrollTo(0,0)};
+document.addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+  var c=curColl(),id=+k,i=c.ids.indexOf(id);if(e.target.checked){if(i<0)c.ids.push(id)}else if(i>-1)c.ids.splice(i,1);saveColls()});
+document.addEventListener('click',function(ev){var t=ev.target,b;
+  if(b=t.closest('[data-go]')){if(b.dataset.go=='coll')cid=+b.dataset.id;go(b.dataset.go);return}
+  if(b=t.closest('[data-c]')){var k=b.dataset.c;
+    if(k=='new'){NM='new';$('nT').textContent='New collection';$('nn').value='';$('mNew').classList.add('on');$('nn').focus()}
+    else if(k=='ren'){NM='ren';$('nT').textContent='Rename collection';$('nn').value=curColl().name;$('mNew').classList.add('on');$('nn').focus()}
+    else if(k=='add'){$('kT').textContent='Add films to '+curColl().name;$('kq').value='';pickList();$('mPick').classList.add('on')}
+    else if(k=='del'){if(b.dataset.s!='1'){b.dataset.s='1';b.textContent='Tap again to delete';return}colls=colls.filter(function(x){return x.id!=cid});saveColls();go('colls')}}});
 var apiList=[];
 function gp(o,p){return p.split('.').reduce(function(a,k){return a==null?a:a[k]},o)}
 function tpl(o,s){s=(s||'').trim();if(!s)return'';if(s.indexOf('{')>-1)return s.replace(/\{([^}]+)\}/g,function(_,k){var v=gp(o,k.trim());return v==null?'':v});var v=gp(o,s);return(v==null||typeof v=='object')?'':String(v)}
