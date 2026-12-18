@@ -155,7 +155,7 @@ h2{font-size:17px;margin:22px 16px 8px;font-weight:700}
 <label>Add to collections (optional)</label><details id="fCo"><summary>Choose collections ▾</summary><div id="fCl"></div></details>
 <div class="acts"><button class="btn" id="save">Save</button><button class="btn sec" data-close>Cancel</button></div>
 <div class="note" id="err" style="color:#ff6b6b"></div>
-<div class="note">Drive items must be shared as “Anyone with the link”.</div>
+<div class="note" id="tid" style="font-size:15px;color:#fff;cursor:pointer"></div>
 </div></div>
 
 <div id="pl"><div id="pm"></div>
@@ -284,7 +284,7 @@ function show(){
   $('pT').textContent=cur.title+(cur.eps.length>1?' — '+e.t:'');
   $('pos').value=e.pos?fmt(e.pos):'';epl();
   var f='<iframe class="frame" allow="autoplay; fullscreen" allowfullscreen src="',n='';
-  if(e.type!='none'){$('pF').innerHTML='<div class="note" style="font-size:14px;color:#ccc">'+esc(cur.desc||'')+'</div><div class="acts"><button class="btn w" data-play="'+cur.id+'" data-e="'+ci+'">▶ '+(e.pos?'Resume':'Play')+'</button></div>';n=''}
+  if(e.type!='none'){$('pF').innerHTML='<div class="note" style="font-size:14px;color:#ccc">'+esc(cur.desc||'')+'</div>'+(cur.tmdb?'<div class="note">TMDB ID: '+esc(String(cur.tmdb).replace(/^\D+/,''))+'</div>':'')+'<div class="acts"><button class="btn w" data-play="'+cur.id+'" data-e="'+ci+'">▶ '+(e.pos?'Resume':'Play')+'</button></div>';n=''}
   else if(e.type=='none'){$('pF').innerHTML='<div class="empty" style="padding:24px 0">No video linked yet. Paste a Drive, YouTube or video link to attach it.</div><input id="pL" placeholder="https://..." style="width:100%;padding:9px;border-radius:4px;border:1px solid var(--bd);background:#2a2a2a;color:#fff"><div class="acts"><button class="btn" id="pLb">Attach video</button></div>';n='Attach a link to start watching.'}
   else if(e.type=='direct'){videoPlay(e);n='Direct video: your place saves automatically.'}
   else if(e.type=='yt'){$('pF').innerHTML=f+'https://www.youtube-nocookie.com/embed/'+e.vid+'?autoplay=1&rel=0&start='+(e.pos||0)+'"></iframe>';n='YouTube restarts from your saved spot. Type where you stopped and tap Save my place.'}
@@ -296,7 +296,7 @@ $('sp').onclick=function(){var e=cur.eps[ci];e.pos=toSec($('pos').value);e.done=
 $('dn').onclick=function(){var e=cur.eps[ci];e.done=!e.done;if(e.done)e.pos=0;store();render();epl()};
 $('rm').onclick=function(){if(!cur)return;if($('rm').dataset.s!='1'){$('rm').dataset.s='1';$('rm').textContent='Tap again to remove';return}
   var dl=dels();dl.push(cur.id);localStorage.setItem('sf.del',JSON.stringify(dl));items=items.filter(function(i){return i.id!=cur.id});store();render();$('rm').dataset.s='';$('rm').textContent='Remove';closeAll()};
-$('add').onclick=function(){['fT','fL','fP','fF','fE','fK'].forEach(function(i){$(i).value=''});$('fC').value=tab=='show'?'show':'movie';fillCl();$('fC').onchange();posterData='';sel={d:'',b:''};$('tR').innerHTML='';$('err').textContent='';$('mAdd').classList.add('on')};
+$('add').onclick=function(){['fT','fL','fP','fF','fE','fK'].forEach(function(i){$(i).value=''});$('fC').value=tab=='show'?'show':'movie';fillCl();$('fC').onchange();posterData='';sel={d:'',b:''};$('tR').innerHTML='';showTid();$('err').textContent='';$('mAdd').classList.add('on')};
 $('fC').onchange=function(){$('fS').style.display=$('fC').value=='show'?'block':'none'};
 $('fF').onchange=function(){
   var f=this.files[0];if(!f)return;var r=new FileReader();
@@ -307,7 +307,7 @@ function folderEps(id,key){
     return(j.files||[]).sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})}).map(function(f){return{t:f.name.replace(/\.[^.]+$/,''),type:'gd',vid:f.id,pos:0,done:false}})})}
 function finish(t,cat,eps){
   if(!eps.length){$('err').textContent='Nothing to add: check the link.';return}
-  var nid=Date.now();collsFromForm(nid);items.unshift({id:nid,title:t,cat:cat,poster:posterData||$('fP').value.trim(),desc:sel.d,bd:sel.b,y:sel.y||'',r:sel.r||'',g:sel.g||'',eps:eps});
+  var nid=Date.now();collsFromForm(nid);items.unshift({id:nid,title:t,cat:cat,tmdb:sel.id?(cat=='show'?'tv':'movie')+sel.id:undefined,poster:posterData||$('fP').value.trim(),desc:sel.d,bd:sel.b,y:sel.y||'',r:sel.r||'',g:sel.g||'',eps:eps});
   store();tab=cat;render();$('mAdd').classList.remove('on')}
 $('save').onclick=function(){
   var t=$('fT').value.trim(),cat=$('fC').value,p=parse($('fL').value),eps=[];
@@ -332,7 +332,7 @@ $('tS').onclick=function(){var q=$('fT').value.trim();if(!q){$('err').textConten
     $('err').textContent=tr.length?'Pick the right one:':'No matches.'}).catch(function(){$('err').textContent='Couldn’t reach TMDB from here. This works once the page is on your own host.'})};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;var x=tr[+b.dataset.t];if(!x)return;
   $('fT').value=x.title||x.name;if(x.poster_path)$('fP').value=IMG+'w342'+x.poster_path;
-  sel={d:x.overview||'',b:x.backdrop_path?IMG+'w1280'+x.backdrop_path:'',y:(x.release_date||x.first_air_date||'').slice(0,4),r:x.vote_average?x.vote_average.toFixed(1):'',g:GM[(x.genre_ids||[])[0]]||''};$('tR').innerHTML='';$('err').textContent='Filled in from TMDB.'});
+  sel={id:x.id,ty:$('fC').value,d:x.overview||'',b:x.backdrop_path?IMG+'w1280'+x.backdrop_path:'',y:(x.release_date||x.first_air_date||'').slice(0,4),r:x.vote_average?x.vote_average.toFixed(1):'',g:GM[(x.genre_ids||[])[0]]||''};$('tR').innerHTML='';$('err').textContent='Filled in from TMDB.';showTid()});
 function rows(L){var g={};L.forEach(function(i){var k=i.g||'My library';(g[k]=g[k]||[]).push(i)});return Object.keys(g).map(function(k){return '<h2>'+esc(k)+'</h2><div class="row">'+g[k].map(card).join('')+'</div>'}).join('')}
 var GM={28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',27:'Horror',10749:'Romance',878:'Sci-Fi',53:'Thriller',10759:'Action & Adventure',10765:'Sci-Fi & Fantasy',9648:'Mystery',36:'History',10752:'War',37:'Western',10402:'Music'};
 $('fill').onclick=function(){$('fMsg').textContent='';$('mFill').classList.add('on')};
@@ -534,6 +534,8 @@ document.addEventListener('click',function(ev){var t=ev.target,b;
     else if(k=='ren'){NM='ren';$('nT').textContent='Rename collection';$('nn').value=curColl().name;$('mNew').classList.add('on');$('nn').focus()}
     else if(k=='add'){$('kT').textContent='Add films to '+curColl().name;$('kq').value='';pickList();$('mPick').classList.add('on')}
     else if(k=='del'){if(b.dataset.s!='1'){b.dataset.s='1';b.textContent='Tap again to delete';return}colls=colls.filter(function(x){return x.id!=cid});saveColls();go('colls')}}});
+function showTid(){$('tid').textContent=sel.id?'TMDB ID: '+sel.id+' ('+(sel.ty=='show'?'TV':'movie')+') · tap to copy':''}
+$('tid').onclick=function(){if(sel.id&&navigator.clipboard)navigator.clipboard.writeText(String(sel.id)).then(function(){$('tid').textContent='Copied '+sel.id}).catch(function(){})};
 var apiList=[];
 function gp(o,p){return p.split('.').reduce(function(a,k){return a==null?a:a[k]},o)}
 function tpl(o,s){s=(s||'').trim();if(!s)return'';if(s.indexOf('{')>-1)return s.replace(/\{([^}]+)\}/g,function(_,k){var v=gp(o,k.trim());return v==null?'':v});var v=gp(o,s);return(v==null||typeof v=='object')?'':String(v)}
